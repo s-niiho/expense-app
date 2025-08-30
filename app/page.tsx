@@ -1,10 +1,16 @@
 import Image from "next/image";
 import styles from "./page.module.css";
+import ExpenseForm from "./pages/expense";
+import CalendarPage from "./pages";
 
 export default function Home() {
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
+      <h1 className="text-2xl font-bold mb-6">交通費申請カレンダー</h1>
+    {/* <div > */}
+        <CalendarPage />
+      {/* <main className={styles.main}>
+        <ExpenseForm />
         <Image
           className={styles.logo}
           src="/next.svg"
@@ -89,7 +95,7 @@ export default function Home() {
           />
           Go to nextjs.org →
         </a>
-      </footer>
+      </footer> */}
     </div>
   );
 }

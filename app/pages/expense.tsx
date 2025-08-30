@@ -1,0 +1,117 @@
+'use client'
+import { useState } from "react";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
+
+export default function ExpenseForm() {
+  const [form, setForm] = useState({
+    date: "",
+    from: "",
+    to: "",
+    transport: "",
+    amount: "",
+    note: "",
+  });
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleExport = () => {
+    const worksheet = XLSX.utils.json_to_sheet([form]);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "申請");
+
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array",
+    });
+
+    const fileName = `交通費申請_${form.date || "未設定"}.xlsx`;
+    const data = new Blob([excelBuffer], { type: "application/octet-stream" });
+    saveAs(data, fileName);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-xl mx-auto bg-white p-6 rounded shadow">
+        <h1 className="text-2xl font-bold mb-4">交通費申請フォーム</h1>
+        <form className="space-y-4">
+          <div>
+            <label className="block font-medium">日付</label>
+            <input
+              type="date"
+              name="date"
+              value={form.date}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block font-medium">出発地</label>
+            <input
+              type="text"
+              name="from"
+              value={form.from}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block font-medium">到着地</label>
+            <input
+              type="text"
+              name="to"
+              value={form.to}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block font-medium">交通手段</label>
+            <select
+              name="transport"
+              value={form.transport}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            >
+              <option value="">選択してください</option>
+              <option value="電車">電車</option>
+              <option value="バス">バス</option>
+              <option value="タクシー">タクシー</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div>
+            <label className="block font-medium">金額（円）</label>
+            <input
+              type="number"
+              name="amount"
+              value={form.amount}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block font-medium">備考</label>
+            <textarea
+              name="note"
+              value={form.note}
+              onChange={handleChange}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleExport}
+            className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+          >
+            Excel出力
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
